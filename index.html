@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riviera Invoice Reconciliation Tool - Beta</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main class="app">
+    <h1>Riviera Invoice Reconciliation Tool - Beta</h1>
+    <p class="subtitle">Booking.com commission reconciliation for Riviera Hotel. Trial version to show Karolina.</p>
+
+    <div class="notice">
+      <strong>Private and local:</strong> selected files are processed in this browser and are not uploaded.
+    </div>
+
+    <section class="file-grid">
+      <label class="drop-zone" id="bookingDrop">
+        <strong>1. Booking.com invoice</strong>
+        <span class="file-hint">Drop the Booking.com CSV here or click to choose it</span>
+        <span class="file-name" id="bookingName">No file selected</span>
+        <input id="bookingFile" type="file" accept=".csv,text/csv">
+      </label>
+
+      <label class="drop-zone" id="operaDrop">
+        <strong>2. OPERA export</strong>
+        <span class="file-hint">Drop the OPERA Delimited Data TXT, DAT or CSV here or click to choose it</span>
+        <span class="file-name" id="operaName">No file selected</span>
+        <input id="operaFile" type="file" accept=".txt,.dat,.csv,text/plain,text/csv">
+      </label>
+    </section>
+
+    <button class="run-button" id="runButton" disabled>RUN INVOICE CHECK</button>
+    <div class="status-line" id="statusLine">Choose both files to begin.</div>
+    <div class="error-box" id="errorBox"></div>
+
+    <section class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">Passed</div>
+        <div class="summary-value" id="passedCount">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Needs Review</div>
+        <div class="summary-value" id="reviewCount">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">High Priority</div>
+        <div class="summary-value" id="highCount">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Medium Priority</div>
+        <div class="summary-value" id="mediumCount">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Low Priority</div>
+        <div class="summary-value" id="lowCount">-</div>
+      </div>
+    </section>
+
+    <h2 class="section-heading">Comparison details</h2>
+    <p class="section-help">
+      Booking.com details are shown on the left. Matching OPERA records are shown on the right, with separate OPERA rows for multi-room bookings.
+    </p>
+
+    <div class="filter-row">
+      <button class="filter-button active" data-filter="review" disabled>Needs Review</button>
+      <button class="filter-button" data-filter="passed" disabled>Passed</button>
+      <button class="filter-button" data-filter="all" disabled>All</button>
+    </div>
+
+    <div class="comparison-list" id="comparisonList">
+      <div class="empty-state">Run a check to see the comparisons.</div>
+    </div>
+
+    <h2 class="section-heading">Downloads</h2>
+    <p class="section-help">
+      Download the full comparison or only the bookings that need review.
+    </p>
+
+    <div class="download-row">
+      <button class="download-button" id="downloadAll" disabled>Download all comparisons CSV</button>
+      <button class="download-button" id="downloadReview" disabled>Download review CSV</button>
+    </div>
+
+    <footer>Designed and developed by David Bowl</footer>
+
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/opera.js"></script>
+  <script src="js/reconciliation.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
