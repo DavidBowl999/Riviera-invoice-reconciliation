@@ -344,10 +344,15 @@ let bookingFile = null;
         enableResultControls(true);
         setFilter('review');
 
+        const statusWarning = lastResult.statusWarnings.length
+          ? ` ${lastResult.statusWarnings.length} OPERA row(s) used an unfamiliar or blank status and were kept for manual review.`
+          : '';
+
         statusLine.textContent =
           `Done - ${lastResult.bookingCount} Booking.com rows checked. ` +
           `OPERA arrivals ${formatShortDate(lastResult.reportStart)}-${formatShortDate(lastResult.reportEnd)}. ` +
-          `Reference hit rate ${Math.round(lastResult.referenceHitRate * 100)}%.`;
+          `Reference hit rate ${Math.round(lastResult.referenceHitRate * 100)}%.` +
+          statusWarning;
       } catch (error) {
         lastResult = null;
         clearSummary();
