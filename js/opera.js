@@ -41,6 +41,7 @@ function parseOpera(text) {
 
       const records = [];
       const reportDates = [];
+      const statusWarnings = [];
 
       for (let lineNumber = 1; lineNumber < lines.length; lineNumber++) {
         const line = lines[lineNumber].replace(/\r$/, '');
@@ -54,30 +55,35 @@ function parseOpera(text) {
         if (groupDate) reportDates.push(groupDate);
 
         let statusIndex = -1;
+        let operaStatus = '';
 
-        for (let column = 23; column < Math.min(row.length - 1, 60); column++) {
+        for (let column = 23; column < Math.min(row.length, 60); column++) {
           const possibleStatus = cleanStatus(row[column]);
-          const nextField = cleanStatus(row[column + 1]);
 
-          if (OPERA_KNOWN.has(possibleStatus) && /^[A-Z0-9]{2,8}$/.test(nextField)) {
+          if (OPERA_KNOWN.has(possibleStatus)) {
             statusIndex = column;
+            operaStatus = possibleStatus;
             break;
           }
         }
 
         if (statusIndex < 0) {
-          throw new Error(
-            `Could not read an OPERA reservation status on source line ${lineNumber + 1}. The check stopped rather than risk a bad result.`
-          );
+          const hasReservationIdentity = cleanText(row[12]) || cleanText(row[21]);
+
+          if (!hasReservationIdentity) continue;
+
+          statusWarnings.push(lineNumber + 1);
         }
 
         const guestNameParts = [];
 
-        for (let column = statusIndex + 2; column < row.length && guestNameParts.length < 6; column++) {
-          const value = cleanText(row[column]);
+        if (statusIndex >= 0) {
+          for (let column = statusIndex + 2; column < row.length && guestNameParts.length < 6; column++) {
+            const value = cleanText(row[column]);
 
-          if (/^\d{1,2}:\d{2}$/.test(value)) break;
-          if (value) guestNameParts.push(value);
+            if (/^\d{1,2}:\d{2}$/.test(value)) break;
+            if (value) guestNameParts.push(value);
+          }
         }
 
         records.push({
@@ -87,7 +93,7 @@ function parseOpera(text) {
           arrival: parseDate(row[19]),
           departure: parseDate(row[20]),
           confirmation_no: cleanText(row[21]),
-          opera_status: cleanStatus(row[statusIndex]),
+          opera_status: operaStatus,
           guest_name: guestNameParts.join(', ')
         });
       }
@@ -105,6 +111,7 @@ function parseOpera(text) {
       return {
         records,
         reportStart: reportDates[0],
-        reportEnd: reportDates[reportDates.length - 1]
+        reportEnd: reportDates[reportDates.length - 1],
+        statusWarnings
       };
     }

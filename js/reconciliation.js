@@ -361,6 +361,7 @@ function runReconciliation(bookingText, operaText) {
         operaCount: parsedOpera.records.length,
         reportStart: parsedOpera.reportStart,
         reportEnd: parsedOpera.reportEnd,
-        referenceHitRate
+        referenceHitRate,
+        statusWarnings: parsedOpera.statusWarnings
       };
     }
