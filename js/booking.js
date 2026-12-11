@@ -55,7 +55,23 @@
         throw new Error('The Booking.com CSV is empty.');
       }
 
-      const headers = rows[0].map(cleanText);
+      // The reservation statements overview uses different labels from the invoice.
+      // Preserve the canonical names consumed by the rest of the reconciler.
+      const bookingHeaderAliases = new Map([
+        ['booking number', 'Reservation number'],
+        ['check-in', 'Arrival'],
+        ['check-out', 'Departure']
+      ]);
+      const headers = rows[0].map(value => {
+        const header = cleanText(value);
+        return bookingHeaderAliases.get(header.toLowerCase()) ?? header;
+      });
+
+      for (const requiredColumn of REQUIRED_BOOKING_COLUMNS) {
+        if (headers.indexOf(requiredColumn) !== headers.lastIndexOf(requiredColumn)) {
+          throw new Error(`The Booking.com CSV contains ambiguous columns for: ${requiredColumn}`);
+        }
+      }
 
       for (const requiredColumn of REQUIRED_BOOKING_COLUMNS) {
         if (!headers.includes(requiredColumn)) {
